@@ -10,8 +10,8 @@
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://api.battlecities.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.battlecities.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" />
-    <link rel="stylesheet" href="/admin/admin.css?v=0.3.3" />
-    <script defer src="/admin.js?v=0.3.3"></script>
+    <link rel="stylesheet" href="/admin/admin.css?v=0.3.4" />
+    <script defer src="/admin.js?v=0.3.4"></script>
   </head>
   <body class="admin-body">
     <main class="admin-shell">
@@ -55,6 +55,7 @@
           <button class="admin-tab" data-admin-tab="matches" type="button">Matches</button>
           <button class="admin-tab" data-admin-tab="replays" type="button">Replays</button>
           <button class="admin-tab" data-admin-tab="players" type="button">Players</button>
+          <button class="admin-tab" data-admin-tab="pilots" type="button">2v2 pilots</button>
           <button class="admin-tab" data-admin-tab="referrals" type="button">Referrals</button>
           <button class="admin-tab" data-admin-tab="purchases" type="button">Pending purchases</button>
           <button class="admin-tab" data-admin-tab="notifications" type="button">Notifications</button>
@@ -96,6 +97,30 @@
           <div class="admin-section__title"><div><p class="admin-kicker">Player registry</p><h2>Players</h2></div><form class="admin-player-bar" data-player-search><label>Search<input data-player-query type="search" placeholder="Name, email, or player ID" /></label><label>Last seen from<input data-player-from type="date" /></label><label>Last seen to<input data-player-to type="date" /></label><button class="admin-button admin-button--primary" type="submit">Search</button><button class="admin-button admin-date-clear" data-player-date-clear type="button">Clear</button><button class="admin-button admin-button--secondary" data-admin-refresh="players" type="button">Refresh</button></form></div>
           <div class="admin-table-wrap"><table><thead><tr><th>Player</th><th>Provider</th><th>Balances</th><th>Matches</th><th>Best score</th><th>X connection</th><th>Notifications</th><th>Last seen</th></tr></thead><tbody data-player-rows></tbody></table></div>
           <div class="admin-pagination" data-player-pagination></div>
+        </section>
+
+        <section class="admin-section" data-admin-section="pilots" hidden>
+          <div class="admin-section__title">
+            <div><p class="admin-kicker">Compete · 2v2</p><h2>Computer pilots</h2></div>
+            <button class="admin-button admin-button--secondary" data-admin-refresh="pilots" type="button">Refresh</button>
+          </div>
+          <div class="admin-card admin-runtime-control">
+            <div>
+              <h3>Fill empty seats <span class="admin-status" data-pilot-state>Checking</span></h3>
+              <p>The first pilot joins after 12 seconds, then one every 6 seconds. Players have priority until the room fills. Changes affect waiting rooms only.</p>
+            </div>
+            <button class="admin-button admin-button--secondary" data-pilot-toggle type="button" disabled>Checking…</button>
+          </div>
+          <p class="admin-panel-status" data-pilot-status role="status" hidden></p>
+          <div class="admin-section__title">
+            <div><h3>Pilot standings</h3><p>Hosts report these results. Pilots rank by wins, then draws, and cannot earn prizes.</p></div>
+          </div>
+          <div class="admin-table-wrap">
+            <table>
+              <thead><tr><th scope="col">Rank</th><th scope="col">Callsign</th><th scope="col">Type</th><th scope="col">Matches</th><th scope="col" aria-sort="descending">Wins</th><th scope="col">Losses</th><th scope="col">Draws</th></tr></thead>
+              <tbody data-pilot-rows></tbody>
+            </table>
+          </div>
         </section>
 
         <section class="admin-section" data-admin-section="referrals" hidden>

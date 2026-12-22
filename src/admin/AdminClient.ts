@@ -9,6 +9,16 @@ export interface Referrer {
   rewards: Array<{ currency: string; network: string; amount: string }>;
 }
 
+interface PilotRow {
+  callsign: string;
+  isAi: boolean;
+  rank: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  matches: number;
+}
+
 interface ReferralPage {
   items: Referrer[];
   limit: number;
@@ -60,6 +70,17 @@ export class AdminClient {
 
   getOverview(): Promise<any> {
     return this.request('/api/admin/overview');
+  }
+
+  getPilots(): Promise<{ enabled: boolean; items: PilotRow[] }> {
+    return this.request('/api/admin/compete/pilots');
+  }
+
+  setPilotsEnabled(enabled: boolean): Promise<{ enabled: boolean; items?: PilotRow[] }> {
+    return this.request('/api/admin/compete/pilots', {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled }),
+    });
   }
 
   getLiveUsersSetting(): Promise<any> {

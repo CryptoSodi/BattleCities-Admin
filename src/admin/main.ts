@@ -76,6 +76,7 @@ function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-admin-refresh]').forEach((button) => {
     button.addEventListener('click', () => void loadSection(button.dataset.adminRefresh || 'overview'));
   });
+  requireElement('[data-pilot-toggle]').addEventListener('click', () => void loadPilots(true));
   requireElement('[data-referral-prev]').addEventListener('click', () => void loadReferrals(referralOffset - referralPageSize));
   requireElement('[data-referral-next]').addEventListener('click', () => void loadReferrals(referralOffset + referralPageSize));
   requireElement('[data-purchase-prev]').addEventListener('click', () => void loadPendingPurchases(purchaseOffset - purchasePageSize));
@@ -136,6 +137,7 @@ async function loadSection(name: string): Promise<void> {
   if (name === 'matches') await loadMatches();
   else if (name === 'replays') await loadReplays();
   else if (name === 'players') await loadPlayers();
+  else if (name === 'pilots') await loadPilots();
   else if (name === 'referrals') await loadReferrals();
   else if (name === 'purchases') await loadPendingPurchases();
   else if (name === 'notifications') await loadNotifications();
@@ -177,6 +179,45 @@ function purchaseRow(purchase: PendingPurchase): HTMLTableRowElement {
     tableCell(formatDateTime(purchase.createdAt)), tableCell(formatDateTime(purchase.lastCheckedAt)),
     tableCell(formatNumber(purchase.checkCount)), tableCell(purchase.signature || 'Not returned by wallet'));
   return row;
+}
+
+async function loadPilots(change = false): Promise<void> {
+  const refresh = requireElement<HTMLButtonElement>('[data-admin-refresh="pilots"]');
+  const toggle = requireElement<HTMLButtonElement>('[data-pilot-toggle]');
+  const report = requireElement('[data-pilot-status]');
+  const state = requireElement('[data-pilot-state]');
+  if (refresh.disabled || (change && toggle.disabled)) return;
+  refresh.disabled = toggle.disabled = true;
+  status(report, change ? 'Saving matchmaking settings…' : 'Loading pilot standings…');
+  try {
+    const result = change ? await client.setPilotsEnabled(toggle.dataset.enabled !== 'true') : await client.getPilots();
+    if (typeof result.enabled !== 'boolean') throw new Error('Could not confirm the pilot setting. Refresh to try again.');
+    const enabled = result.enabled;
+    state.textContent = enabled ? 'On' : 'Off';
+    state.className = enabled ? 'admin-status admin-status--win' : 'admin-status';
+    toggle.dataset.enabled = String(enabled);
+    toggle.textContent = enabled ? 'Turn off' : 'Turn on';
+    toggle.className = enabled ? 'admin-button admin-button--danger' : 'admin-button admin-button--primary';
+    if (result.items) {
+      const rows = requireElement('[data-pilot-rows]');
+      rows.replaceChildren(...result.items.map((pilot) => {
+        const row = document.createElement('tr');
+        row.append(tableCell(formatNumber(pilot.rank)), tableCell(pilot.callsign),
+          statusCell(pilot.isAi ? 'AI' : 'Unknown'), tableCell(formatNumber(pilot.matches)),
+          tableCell(formatNumber(pilot.wins)), tableCell(formatNumber(pilot.losses)), tableCell(formatNumber(pilot.draws)));
+        return row;
+      }));
+    }
+    report.hidden = true;
+    toggle.disabled = false;
+  } catch (error) {
+    state.textContent = 'Unknown';
+    state.className = 'admin-status';
+    toggle.textContent = 'Refresh first';
+    status(report, errorText(error), true);
+  } finally {
+    refresh.disabled = false;
+  }
 }
 
 async function loadReferrals(offset = referralOffset): Promise<void> {
